@@ -42,7 +42,7 @@ class PalmTreeDataset(Dataset):
 
     def __getitem__(self, idx):
         if self.train:
-            row = self.data.iloc[[idx]]
+            row = self.data.iloc[[idx]] # check if this is correct, it should return a dataframe with one row
             img = self._load_image(row['filename'].iloc[0])
             boxes, labels = self._scale_boxes(row)
             return img, {'boxes': boxes, 'labels': labels}
