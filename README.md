@@ -1,5 +1,7 @@
 # 🌴 Palm Tree Detection Application
 
+![Demo: the model detecting and counting palm trees in drone photos](assets/palm_tree_demo.gif)
+
 ![Palm trees detected in an aerial image](assets/palm_tree_fig.png)
 
 Counting trees by hand on a large plantation is slow and error-prone. **Palm Tree Detection Application** automates it: give it an aerial (drone) photo of a farm and it finds every palm tree, draws a bounding box around it, and returns the total count.
