@@ -1,0 +1,20 @@
+ecrets
+.env
+.env.*
+.env_file
+kaggle.json
+*.pem
+*.key
+
+# Large or generated files
+artifacts/
+mlruns/
+mlflow.db
+logs/
+model/
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
