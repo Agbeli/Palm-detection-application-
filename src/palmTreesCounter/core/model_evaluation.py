@@ -1,12 +1,11 @@
-from palmTreesCounter.utils.common import get_device
+from palmTreesCounter.utils.common import get_device, log_model_to_mlflow
 import os
 import mlflow
 from torch.utils.data import DataLoader
 import pandas as pd
 from palmTreesCounter.definitions.config_entity import EvaluationConfig
-import torchvision
 import torch
-from torchvision.models.detection.faster_rcnn import FastRCNNPredictor
+from palmTreesCounter.utils.model import build_model
 from tqdm import tqdm
 from palmTreesCounter import logger
 from palmTreesCounter.definitions.palm_tree_dataset import PalmTreeDataset
@@ -27,13 +26,10 @@ class Evaluation:
 
     @staticmethod
     def load_model(self):
-        model = torchvision.models.detection.fasterrcnn_resnet50_fpn(weights=None)
-        num_classes = self.config.params_classes
-        in_features = model.roi_heads.box_predictor.cls_score.in_features
-        model.roi_heads.box_predictor = FastRCNNPredictor(in_features, num_classes)
+        model = build_model(self.config.params_classes, self.config.params_image_size)
 
-        # Load the pretrained model
-        model.load_state_dict(torch.load(self.config.path_to_model, map_location=self.device))
+        # Load the trained model weights
+        model.load_state_dict(torch.load(self.config.path_to_model, map_location=self.device, weights_only=True))
         return model
     
     def get_test_dataloader(self):
@@ -81,4 +77,4 @@ class Evaluation:
         with mlflow.start_run(run_name="Evaluation"):
             mlflow.log_params(self.config.all_params)
             mlflow.log_metrics(self.metrics)
-            mlflow.pytorch.log_model(self.model, "model", registered_model_name="PalmTreeCounter (FastRCNNPredictor)")
+            log_model_to_mlflow(self.model, "PalmTreeCounter (FastRCNNPredictor)")

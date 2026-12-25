@@ -57,3 +57,19 @@ def get_device():
         device = torch.device("cpu")
     logger.info(f"Using device: {device}")
     return device
+
+
+def log_model_to_mlflow(model, registered_model_name: str):
+    """Log a PyTorch model to MLflow; uses the pickle format on MLflow 3 (whose default 'pt2' needs an input example)."""
+    import inspect
+    import mlflow.pytorch
+
+    kwargs = {"registered_model_name": registered_model_name}
+    if "serialization_format" in inspect.signature(mlflow.pytorch.log_model).parameters:
+        kwargs["serialization_format"] = "pickle"
+    try:
+        mlflow.pytorch.log_model(model, "model", **kwargs)
+    except Exception as e:
+        # e.g. no DagsHub credentials: keep the run going, the weights are already saved locally
+        logger.warning(f"Could not log/register model in MLflow ({e.__class__.__name__}: {str(e)[:200]}). "
+                       "Set MLFLOW_TRACKING_USERNAME / MLFLOW_TRACKING_PASSWORD for DagsHub to enable it.")

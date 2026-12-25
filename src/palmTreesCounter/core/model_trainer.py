@@ -1,10 +1,9 @@
-from palmTreesCounter.utils.common import get_device
+from palmTreesCounter.utils.common import get_device, log_model_to_mlflow
 from pathlib import Path
 from palmTreesCounter import logger
 import mlflow
 from palmTreesCounter.definitions.config_entity import TrainingConfig
-import torchvision
-from torchvision.models.detection.faster_rcnn import FastRCNNPredictor
+from palmTreesCounter.utils.model import build_model
 from torch import nn
 import torch
 import torchvision.transforms as T
@@ -23,12 +22,9 @@ class Training:
         self.device = get_device()
     
     def get_base_model(self):
-        model = torchvision.models.detection.fasterrcnn_resnet50_fpn(weights="DEFAULT")
-        num_classes = self.config.params_classes
-        in_features = model.roi_heads.box_predictor.cls_score.in_features
-        model.roi_heads.box_predictor = FastRCNNPredictor(in_features, num_classes)
+        model = build_model(self.config.params_classes, self.config.params_image_size)
 
-        # Load the pretrained model
+        # Load the pretrained base model weights (from stage 2)
         model.load_state_dict(torch.load(self.config.base_model_path, map_location=self.device, weights_only=True))
         
         self.model = model
@@ -97,8 +93,9 @@ class Training:
                 mlflow.log_metrics({'train_loss': avg_train_loss}, step=epoch+1)
                 mlflow.log_params(self.config.all_params)
 
-            mlflow.pytorch.log_model(self.model, "model", registered_model_name="PalmTreeCounter (FastRCNNPredictor)")
+            # Save locally first so the trained weights survive even if MLflow logging fails
             self.save_model(self.model, self.config.trained_model_path)
+            log_model_to_mlflow(self.model, "PalmTreeCounter (FastRCNNPredictor)")
 
 
     def validate_model(self, epoch: int):

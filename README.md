@@ -61,7 +61,7 @@ The model learns from the [Aerial Images of Palm Trees](https://www.kaggle.com/d
 | `xmin`, `ymin` | Top-left corner of the box |
 | `xmax`, `ymax` | Bottom-right corner of the box |
 
-Images are resized to 320 × 320 for training and the box coordinates are scaled to match.
+Images are resized to 512 × 512 for training and the box coordinates are scaled to match.
 
 ### Model
 
@@ -190,8 +190,12 @@ All metrics are logged to MLflow after each validation and evaluation run.
 
 | Metric | Score |
 |---|---|
-| mAP@[.5:.95] | 0.95 |
-| mAP@.5 | 0.9 |
+| mAP@[.5:.95] | 0.31 |
+| mAP@.5 | 0.60 |
+| mAP@.75 | 0.30 |
+| Count MAE | 21.6 |
+
+Scores are on the 70 test images after 3 epochs at 512 × 512 (batch size 8), trained on an Apple M5 GPU (MPS). The count MAE includes every detection the model returns, even low-confidence ones, which inflates it.
 
 ---
 
@@ -251,8 +255,8 @@ Each box is `[xmin, ymin, xmax, ymax]`.
 
 | Key | Default | Description |
 |---|---|---|
-| `IMAGE_SIZE` | 320 | Training image size (pixels) |
-| `BATCH_SIZE` | 16 | Images per batch |
+| `IMAGE_SIZE` | 512 | Training image size (pixels) |
+| `BATCH_SIZE` | 8 | Images per batch |
 | `EPOCHS` | 3 | Training epochs |
 | `LEARNING_RATE` | 0.01 | SGD learning rate |
 | `NUM_CLASSES` | 3 | Background + palm + other tree |
